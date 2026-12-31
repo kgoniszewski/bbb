@@ -16,6 +16,8 @@ __pycache__/
 xcuserdata/
 DerivedData/
 apps/PianoApp/Generated/
+amp/macos/Generated/
+amp/build/
 
 # Rendered audio
 *.wav
