@@ -1,0 +1,96 @@
+name: LeadStack
+
+options:
+  bundleIdPrefix: com.example.leadstack
+  createIntermediateGroups: true
+  deploymentTarget:
+    macOS: "14.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CLANG_CXX_LANGUAGE_STANDARD: c++20
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    ENABLE_HARDENED_RUNTIME: NO
+
+targets:
+  LeadStack:
+    type: application
+    platform: macOS
+    sources:
+      - path: .
+        excludes: ["project.yml", "Generated/**"]
+      - path: ../dsp
+      - path: ../apple/AmpEngineBridge.h
+      - path: ../apple/AmpEngineBridge.mm
+    dependencies:
+      - target: LeadStackAUv3
+      - sdk: AVFoundation.framework
+      - sdk: Accelerate.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.leadstack.mac
+        PRODUCT_NAME: LeadStack
+        INFOPLIST_FILE: Generated/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: LeadStack-Bridging-Header.h
+        HEADER_SEARCH_PATHS: ["$(inherited)", "$(SRCROOT)/../dsp", "$(SRCROOT)/../apple"]
+        LD_RUNPATH_SEARCH_PATHS: ["$(inherited)", "@executable_path/../Frameworks"]
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: Lead Stack
+        LSApplicationCategoryType: public.app-category.music
+        NSHighResolutionCapable: true
+        NSMicrophoneUsageDescription: Lead Stack uses audio input so you can play a guitar through the amp.
+
+  LeadStackAUv3:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: ../dsp
+      - path: ../apple/AmpEngineBridge.h
+      - path: ../apple/AmpEngineBridge.mm
+      - path: ../apple/LeadStackAudioUnit.h
+      - path: ../apple/LeadStackAudioUnit.mm
+      - path: ../apple/AUv3
+        excludes: ["*.entitlements"]
+    dependencies:
+      - sdk: AudioToolbox.framework
+      - sdk: AVFAudio.framework
+      - sdk: CoreAudioKit.framework
+      - sdk: Accelerate.framework
+      - sdk: AppKit.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.leadstack.mac.auv3
+        PRODUCT_NAME: LeadStackAUv3
+        CODE_SIGN_ENTITLEMENTS: ../apple/AUv3/LeadStackAUv3.entitlements
+        HEADER_SEARCH_PATHS: ["$(inherited)", "$(SRCROOT)/../dsp", "$(SRCROOT)/../apple", "$(SRCROOT)/../apple/AUv3"]
+        CLANG_ENABLE_OBJC_ARC: YES
+    info:
+      path: Generated/Info-AUv3.plist
+      properties:
+        CFBundleDisplayName: Lead Stack
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.AudioUnit-UI
+          NSExtensionPrincipalClass: AudioUnitViewController
+          NSExtensionAttributes:
+            AudioComponents:
+              - type: aufx
+                subtype: LdSt
+                manufacturer: Lstk
+                name: "Lead Stack: High-Gain Amp"
+                description: Original high-gain tube amp with cabinet IR loader
+                version: 65536
+                sandboxSafe: true
+                tags: [Effects]
+
+schemes:
+  LeadStack:
+    build:
+      targets:
+        LeadStack: all
+    run:
+      config: Release
